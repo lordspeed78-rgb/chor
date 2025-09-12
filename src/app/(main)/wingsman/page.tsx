@@ -29,6 +29,8 @@ export default function WingsmanPage() {
     const [messagesLeft, setMessagesLeft] = React.useState(100);
     const [adCooldown, setAdCooldown] = React.useState(false);
     const [adsWatchedToday, setAdsWatchedToday] = React.useState(0);
+    const [isGuest, setIsGuest] = React.useState(false);
+
 
     const updateAndNotifyMessageCount = (newCount: number) => {
         setMessagesLeft(newCount);
@@ -39,9 +41,10 @@ export default function WingsmanPage() {
     };
 
     React.useEffect(() => {
-        const guestMessages = localStorage.getItem('crushai-guest-messages');
-        if (guestMessages !== null) {
-            setMessagesLeft(parseInt(guestMessages, 10));
+        const guest = localStorage.getItem('crushai-guest-messages') !== null;
+        setIsGuest(guest);
+        if (guest) {
+            setMessagesLeft(parseInt(localStorage.getItem('crushai-guest-messages') || '0', 10));
         }
         checkAdStatus();
     }, []);
@@ -91,7 +94,6 @@ export default function WingsmanPage() {
     };
 
     const handleGenerate = async () => {
-        const isGuest = localStorage.getItem('crushai-guest-messages') !== null;
         if (isGuest && messagesLeft <= 0) {
              toast({
                 variant: 'destructive',
@@ -190,7 +192,7 @@ export default function WingsmanPage() {
                                 </div>
                             </RadioGroup>
                         </div>
-                         {localStorage.getItem('crushai-guest-messages') !== null && (
+                         {isGuest && (
                              <Button variant="outline" size="sm" onClick={handleWatchAd} disabled={!canWatchAd}>
                                 <Clapperboard className="mr-2 h-4 w-4" />
                                 {adCooldown ? 'On Cooldown' : `Watch Ad for ${AD_REWARD} credits`}

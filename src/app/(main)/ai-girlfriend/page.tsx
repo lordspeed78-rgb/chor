@@ -43,6 +43,7 @@ export default function AIGirlfriendPage() {
     const [language, setLanguage] = React.useState<AIPersonaChatInput['language']>('English');
     const [adCooldown, setAdCooldown] = React.useState(false);
     const [adsWatchedToday, setAdsWatchedToday] = React.useState(0);
+    const [isGuest, setIsGuest] = React.useState(false);
     const { toast } = useToast();
     const router = useRouter();
     const scrollViewportRef = React.useRef<HTMLDivElement>(null);
@@ -57,8 +58,9 @@ export default function AIGirlfriendPage() {
     };
 
     React.useEffect(() => {
-        const isGuest = localStorage.getItem('crushai-guest-messages') !== null;
-        if (isGuest) {
+        const guest = localStorage.getItem('crushai-guest-messages') !== null;
+        setIsGuest(guest);
+        if (guest) {
             setMessagesLeft(parseInt(localStorage.getItem('crushai-guest-messages') || '0', 10));
         } else {
             // Logged in user, maybe fetch from a service later
@@ -158,7 +160,6 @@ export default function AIGirlfriendPage() {
         e.preventDefault();
         if (!input.trim() || isLoading) return;
 
-        const isGuest = localStorage.getItem('crushai-guest-messages') !== null;
         if (isGuest && messagesLeft <= 0) {
             setShowUpgradeModal(true);
             return;
@@ -192,7 +193,7 @@ export default function AIGirlfriendPage() {
                 // We don't add back the message because it was already deducted.
                 // The user can try sending again.
                 // This prevents users from "gaming" the system if the AI fails.
-                 updateAndNotifyMessageCount(messagesLeft - 1);
+                 updateAndNotifyMessageCount(messagesLeft);
             }
              // Also remove the user message that failed to send
             setMessages(prev => prev.slice(0, prev.length -1));
@@ -242,7 +243,7 @@ export default function AIGirlfriendPage() {
                             </div>
                         </RadioGroup>
                     </div>
-                    {localStorage.getItem('crushai-guest-messages') !== null && (
+                    {isGuest && (
                          <Button variant="outline" size="sm" onClick={handleWatchAd} disabled={!canWatchAd}>
                             <Clapperboard className="mr-2 h-4 w-4" />
                             {adCooldown ? 'On Cooldown' : `Watch Ad for ${AD_REWARD} credits`}

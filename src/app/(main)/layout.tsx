@@ -20,7 +20,8 @@ import {
   Settings,
   User,
   Bot,
-  Award
+  Award,
+  Clapperboard,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { BottomNav } from '@/components/bottom-nav';
@@ -127,6 +128,13 @@ export default function MainAppLayout({
                 <Heart className="mr-2 h-4 w-4" />
                 <span>Upgrade</span>
               </DropdownMenuItem>
+              {isGuest && <>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => router.push('/earn-messages')}>
+                    <Clapperboard className="mr-2 h-4 w-4" />
+                    <span>Earn Messages</span>
+                </DropdownMenuItem>
+              </>}
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={handleLogout}>
                 <LogOut className="mr-2 h-4 w-4" />

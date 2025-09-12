@@ -13,11 +13,6 @@ import { useToast } from '@/hooks/use-toast';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 
-const AD_REWARD = 10;
-const AD_COOLDOWN_MINUTES = 30;
-const MAX_ADS_PER_DAY = 5;
-const AD_LINK = 'https://linkpays.in/Pavhe';
-
 export default function WingsmanPage() {
     const router = useRouter();
     const { toast } = useToast();
@@ -27,8 +22,6 @@ export default function WingsmanPage() {
     const [suggestion, setSuggestion] = React.useState("");
     const [isLoading, setIsLoading] = React.useState(false);
     const [messagesLeft, setMessagesLeft] = React.useState(100);
-    const [adCooldown, setAdCooldown] = React.useState(false);
-    const [adsWatchedToday, setAdsWatchedToday] = React.useState(0);
     const [isGuest, setIsGuest] = React.useState(false);
 
 
@@ -46,52 +39,7 @@ export default function WingsmanPage() {
         if (guest) {
             setMessagesLeft(parseInt(localStorage.getItem('crushai-guest-messages') || '0', 10));
         }
-        checkAdStatus();
     }, []);
-
-     const checkAdStatus = () => {
-        const adStats = JSON.parse(localStorage.getItem('crushai-ad-stats') || '{}');
-        const today = new Date().toISOString().split('T')[0];
-
-        if (adStats.date === today) {
-            setAdsWatchedToday(adStats.count || 0);
-        } else {
-            setAdsWatchedToday(0);
-        }
-
-        const lastAdTime = localStorage.getItem('crushai-last-ad-time');
-        if (lastAdTime) {
-            const minutesPassed = (Date.now() - parseInt(lastAdTime, 10)) / (1000 * 60);
-            if (minutesPassed < AD_COOLDOWN_MINUTES) {
-                setAdCooldown(true);
-                setTimeout(() => setAdCooldown(false), (AD_COOLDOWN_MINUTES - minutesPassed) * 60 * 1000);
-            } else {
-                setAdCooldown(false);
-            }
-        }
-    };
-    
-    const handleWatchAd = () => {
-        window.open(AD_LINK, '_blank');
-        setTimeout(() => {
-            const newCount = (parseInt(localStorage.getItem('crushai-guest-messages') || '0', 10)) + AD_REWARD;
-            updateAndNotifyMessageCount(newCount);
-
-            const today = new Date().toISOString().split('T')[0];
-            const newAdsWatched = adsWatchedToday + 1;
-            localStorage.setItem('crushai-ad-stats', JSON.stringify({ date: today, count: newAdsWatched }));
-            setAdsWatchedToday(newAdsWatched);
-            
-            localStorage.setItem('crushai-last-ad-time', Date.now().toString());
-            setAdCooldown(true);
-            setTimeout(() => setAdCooldown(false), AD_COOLDOWN_MINUTES * 60 * 1000);
-
-            toast({
-                title: "Reward Granted!",
-                description: `You can now generate ${AD_REWARD} more suggestions!`,
-            });
-        }, 5000);
-    };
 
     const handleGenerate = async () => {
         if (isGuest && messagesLeft <= 0) {
@@ -99,6 +47,7 @@ export default function WingsmanPage() {
                 variant: 'destructive',
                 title: 'Out of Messages!',
                 description: 'Watch an ad or upgrade to generate more suggestions.',
+                action: <Button onClick={() => router.push('/earn-messages')}>Watch Ad</Button>
             });
             return;
         }
@@ -128,8 +77,6 @@ export default function WingsmanPage() {
         }
     }
     
-    const canWatchAd = !adCooldown && adsWatchedToday < MAX_ADS_PER_DAY;
-
     return (
         <div className="max-w-4xl mx-auto py-8">
             <div className="relative text-center mb-12">
@@ -193,9 +140,9 @@ export default function WingsmanPage() {
                             </RadioGroup>
                         </div>
                          {isGuest && (
-                             <Button variant="outline" size="sm" onClick={handleWatchAd} disabled={!canWatchAd}>
+                             <Button variant="outline" size="sm" onClick={() => router.push('/earn-messages')}>
                                 <Clapperboard className="mr-2 h-4 w-4" />
-                                {adCooldown ? 'On Cooldown' : `Watch Ad for ${AD_REWARD} credits`}
+                                Watch Ad for credits
                              </Button>
                         )}
                     </div>
@@ -216,9 +163,6 @@ export default function WingsmanPage() {
                             </div>
                         </div>
                     )}
-                     <div className="text-xs text-muted-foreground text-center">
-                        {adsWatchedToday >= MAX_ADS_PER_DAY ? "You've reached your daily ad limit." : `You can watch ${MAX_ADS_PER_DAY - adsWatchedToday} more ads today.`}
-                    </div>
                 </CardContent>
             </Card>
         </div>

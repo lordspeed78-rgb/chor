@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from 'react';
@@ -45,6 +46,15 @@ export default function AIGirlfriendPage() {
     const { toast } = useToast();
     const router = useRouter();
     const scrollViewportRef = React.useRef<HTMLDivElement>(null);
+
+    const updateAndNotifyMessageCount = (newCount: number) => {
+        setMessagesLeft(newCount);
+        if (localStorage.getItem('crushai-guest-messages') !== null) {
+            localStorage.setItem('crushai-guest-messages', newCount.toString());
+        }
+        // Dispatch a custom event to notify the layout
+        window.dispatchEvent(new CustomEvent('messageCountUpdated'));
+    };
 
     React.useEffect(() => {
         const isGuest = localStorage.getItem('crushai-guest-messages') !== null;
@@ -114,10 +124,7 @@ export default function AIGirlfriendPage() {
         
         setTimeout(() => {
             const newCount = messagesLeft + AD_REWARD;
-            setMessagesLeft(newCount);
-            if (localStorage.getItem('crushai-guest-messages') !== null) {
-                localStorage.setItem('crushai-guest-messages', newCount.toString());
-            }
+            updateAndNotifyMessageCount(newCount);
 
             // Update ad stats in localStorage (simulating Firestore update)
             const today = new Date().toISOString().split('T')[0];
@@ -165,8 +172,7 @@ export default function AIGirlfriendPage() {
 
         if (isGuest) {
             const newCount = messagesLeft - 1;
-            setMessagesLeft(newCount);
-            localStorage.setItem('crushai-guest-messages', newCount.toString());
+            updateAndNotifyMessageCount(newCount);
         }
 
         try {
@@ -183,9 +189,10 @@ export default function AIGirlfriendPage() {
             });
             // Revert message count if AI call fails for guest
             if (isGuest) {
-                const newCount = messagesLeft;
-                setMessagesLeft(newCount);
-                localStorage.setItem('crushai-guest-messages', newCount.toString());
+                // We don't add back the message because it was already deducted.
+                // The user can try sending again.
+                // This prevents users from "gaming" the system if the AI fails.
+                 updateAndNotifyMessageCount(messagesLeft - 1);
             }
              // Also remove the user message that failed to send
             setMessages(prev => prev.slice(0, prev.length -1));

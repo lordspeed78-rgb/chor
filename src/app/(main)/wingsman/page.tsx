@@ -30,6 +30,14 @@ export default function WingsmanPage() {
     const [adCooldown, setAdCooldown] = React.useState(false);
     const [adsWatchedToday, setAdsWatchedToday] = React.useState(0);
 
+    const updateAndNotifyMessageCount = (newCount: number) => {
+        setMessagesLeft(newCount);
+        if (localStorage.getItem('crushai-guest-messages') !== null) {
+            localStorage.setItem('crushai-guest-messages', newCount.toString());
+        }
+        window.dispatchEvent(new CustomEvent('messageCountUpdated'));
+    };
+
     React.useEffect(() => {
         const guestMessages = localStorage.getItem('crushai-guest-messages');
         if (guestMessages !== null) {
@@ -64,8 +72,7 @@ export default function WingsmanPage() {
         window.open(AD_LINK, '_blank');
         setTimeout(() => {
             const newCount = (parseInt(localStorage.getItem('crushai-guest-messages') || '0', 10)) + AD_REWARD;
-            setMessagesLeft(newCount);
-            localStorage.setItem('crushai-guest-messages', newCount.toString());
+            updateAndNotifyMessageCount(newCount);
 
             const today = new Date().toISOString().split('T')[0];
             const newAdsWatched = adsWatchedToday + 1;
@@ -99,8 +106,7 @@ export default function WingsmanPage() {
 
         if (isGuest) {
             const newCount = messagesLeft - 1;
-            setMessagesLeft(newCount);
-            localStorage.setItem('crushai-guest-messages', newCount.toString());
+            updateAndNotifyMessageCount(newCount);
         }
 
         try {
@@ -113,9 +119,7 @@ export default function WingsmanPage() {
                 description: 'There was a problem getting a suggestion. Please try again.',
             });
              if (isGuest) {
-                const newCount = messagesLeft;
-                setMessagesLeft(newCount);
-                localStorage.setItem('crushai-guest-messages', newCount.toString());
+                updateAndNotifyMessageCount(messagesLeft);
             }
         } finally {
             setIsLoading(false);

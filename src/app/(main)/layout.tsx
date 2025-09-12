@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -35,7 +36,7 @@ export default function MainAppLayout({
   const [messagesLeft, setMessagesLeft] = React.useState<number | string>('...');
   const [isGuest, setIsGuest] = React.useState(false);
 
-  React.useEffect(() => {
+  const updateMessageCount = () => {
     const guestMessages = localStorage.getItem('crushai-guest-messages');
     if (guestMessages) {
       setMessagesLeft(parseInt(guestMessages, 10));
@@ -46,7 +47,26 @@ export default function MainAppLayout({
       setMessagesLeft(100); 
       setIsGuest(false);
     }
-  }, [pathname]);
+  };
+
+  React.useEffect(() => {
+    updateMessageCount();
+
+    // Listen for custom event or storage change to update in real-time
+    const handleStorageChange = () => {
+      updateMessageCount();
+    };
+
+    window.addEventListener('storage', handleStorageChange);
+    // This is a custom event that can be dispatched from other components
+    window.addEventListener('messageCountUpdated', handleStorageChange);
+
+
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+      window.removeEventListener('messageCountUpdated', handleStorageChange);
+    };
+  }, []);
 
   const handleLogout = () => {
     localStorage.removeItem('crushai-guest-messages');

@@ -88,7 +88,7 @@ export default function MainAppLayout({
            CrushAI
         </Link>
         <div className="flex items-center gap-4">
-          <div className="font-semibold text-sm hidden md:block">
+          <div className="font-semibold text-sm">
             Messages Left: {messagesLeft} {isGuest ? '' : '/ day'}
           </div>
           <DropdownMenu>

@@ -26,6 +26,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { BottomNav } from '@/components/bottom-nav';
+import { AdBanner } from '@/components/ad-banner';
 
 export default function MainAppLayout({
   children,
@@ -150,7 +151,10 @@ export default function MainAppLayout({
         </div>
       </header>
       
-      <main className="flex-1 p-4 md:p-6 pb-24">{children}</main>
+      <main className="flex-1 p-4 md:p-6 pb-24">
+        {children}
+        {isGuest && <AdBanner />}
+      </main>
 
       <BottomNav />
     </div>

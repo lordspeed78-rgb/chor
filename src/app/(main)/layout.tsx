@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -19,10 +20,13 @@ import {
   Settings,
   User,
   Bot,
-  Award
+  Award,
+  Clapperboard,
+  Gift,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { BottomNav } from '@/components/bottom-nav';
+import { AdBanner } from '@/components/ad-banner';
 
 export default function MainAppLayout({
   children,
@@ -35,9 +39,9 @@ export default function MainAppLayout({
   const [messagesLeft, setMessagesLeft] = React.useState<number | string>('...');
   const [isGuest, setIsGuest] = React.useState(false);
 
-  React.useEffect(() => {
+  const updateMessageCount = () => {
     const guestMessages = localStorage.getItem('crushai-guest-messages');
-    if (guestMessages) {
+    if (guestMessages !== null) {
       setMessagesLeft(parseInt(guestMessages, 10));
       setIsGuest(true);
     } else {
@@ -46,11 +50,34 @@ export default function MainAppLayout({
       setMessagesLeft(100); 
       setIsGuest(false);
     }
-  }, [pathname]);
+  };
+
+  React.useEffect(() => {
+    updateMessageCount();
+
+    // Listen for custom event or storage change to update in real-time
+    const handleStorageChange = () => {
+      updateMessageCount();
+    };
+
+    window.addEventListener('storage', handleStorageChange);
+    // This is a custom event that can be dispatched from other components
+    window.addEventListener('messageCountUpdated', handleStorageChange);
+
+
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+      window.removeEventListener('messageCountUpdated', handleStorageChange);
+    };
+  }, []);
 
   const handleLogout = () => {
     localStorage.removeItem('crushai-guest-messages');
     localStorage.removeItem('crushai-persona');
+    localStorage.removeItem('crushai-theme');
+    localStorage.removeItem('crushai-avatar');
+    localStorage.removeItem('crushai-ad-stats');
+    localStorage.removeItem('crushai-last-ad-time');
     router.push('/auth');
   };
 
@@ -62,7 +89,7 @@ export default function MainAppLayout({
            CrushAI
         </Link>
         <div className="flex items-center gap-4">
-          <div className="font-semibold text-sm hidden md:block">
+          <div className="font-semibold text-sm">
             Messages Left: {messagesLeft} {isGuest ? '' : '/ day'}
           </div>
           <DropdownMenu>
@@ -107,6 +134,13 @@ export default function MainAppLayout({
                 <Heart className="mr-2 h-4 w-4" />
                 <span>Upgrade</span>
               </DropdownMenuItem>
+              {isGuest && <>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => router.push('/reward')}>
+                    <Gift className="mr-2 h-4 w-4" />
+                    <span>Earn Rewards</span>
+                </DropdownMenuItem>
+              </>}
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={handleLogout}>
                 <LogOut className="mr-2 h-4 w-4" />
@@ -117,7 +151,10 @@ export default function MainAppLayout({
         </div>
       </header>
       
-      <main className="flex-1 p-4 md:p-6 pb-24">{children}</main>
+      <main className="flex-1 p-4 md:p-6 pb-24">
+        {children}
+        {isGuest && <AdBanner />}
+      </main>
 
       <BottomNav />
     </div>

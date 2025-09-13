@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Button } from "@/components/ui/button";
@@ -11,6 +12,7 @@ const plans = [
         price: "Free",
         features: [
             "5 messages total",
+            "Watch ads for more messages",
             "Access to 'Cute' persona",
             "Standard response time",
         ],
@@ -100,7 +102,7 @@ export default function UpgradePage() {
             </div>
 
              <div className="text-center mt-12 text-muted-foreground text-sm">
-                <p>Note: The free guest pass is limited to a total of 5 messages. Upgrade to continue chatting.</p>
+                <p>Note: The free guest pass is limited to a total of 5 messages. Upgrade or watch ads to continue chatting.</p>
             </div>
         </div>
     );

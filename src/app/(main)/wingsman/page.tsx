@@ -4,7 +4,7 @@
 import * as React from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowLeft, Bot, Sparkles, Wand2, Languages } from "lucide-react";
+import { ArrowLeft, Bot, Sparkles, Wand2, Languages, Gift } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -12,7 +12,6 @@ import { wingsman, WingsmanInput } from '@/ai/flows/wingsman-flow';
 import { useToast } from '@/hooks/use-toast';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
-
 
 export default function WingsmanPage() {
     const router = useRouter();
@@ -22,10 +21,46 @@ export default function WingsmanPage() {
     const [language, setLanguage] = React.useState<WingsmanInput['language']>('English');
     const [suggestion, setSuggestion] = React.useState("");
     const [isLoading, setIsLoading] = React.useState(false);
+    const [messagesLeft, setMessagesLeft] = React.useState(100);
+    const [isGuest, setIsGuest] = React.useState(false);
+
+
+    const updateAndNotifyMessageCount = (newCount: number) => {
+        setMessagesLeft(newCount);
+        if (localStorage.getItem('crushai-guest-messages') !== null) {
+            localStorage.setItem('crushai-guest-messages', newCount.toString());
+        }
+        window.dispatchEvent(new CustomEvent('messageCountUpdated'));
+    };
+
+    React.useEffect(() => {
+        const guestMessages = localStorage.getItem('crushai-guest-messages');
+        const guest = guestMessages !== null;
+        setIsGuest(guest);
+        if (guest) {
+            setMessagesLeft(parseInt(guestMessages || '0', 10));
+        }
+    }, []);
 
     const handleGenerate = async () => {
+        if (isGuest && messagesLeft <= 0) {
+             toast({
+                variant: 'destructive',
+                title: 'Out of Messages!',
+                description: 'Earn rewards or upgrade to generate more suggestions.',
+                action: <Button onClick={() => router.push('/reward')}>Earn Rewards</Button>
+            });
+            return;
+        }
+
         setIsLoading(true);
         setSuggestion("");
+
+        if (isGuest) {
+            const newCount = messagesLeft - 1;
+            updateAndNotifyMessageCount(newCount);
+        }
+
         try {
             const response = await wingsman({ style, context, language });
             setSuggestion(response.suggestion);
@@ -35,11 +70,14 @@ export default function WingsmanPage() {
                 title: 'Uh oh! Something went wrong.',
                 description: 'There was a problem getting a suggestion. Please try again.',
             });
+             if (isGuest) {
+                updateAndNotifyMessageCount(messagesLeft);
+            }
         } finally {
             setIsLoading(false);
         }
     }
-
+    
     return (
         <div className="max-w-4xl mx-auto py-8">
             <div className="relative text-center mb-12">
@@ -84,29 +122,37 @@ export default function WingsmanPage() {
                             />
                         </div>
                     </div>
-                    <div className="space-y-2">
-                        <label className="font-medium text-sm flex items-center gap-2"><Languages/>Language</label>
-                        <RadioGroup
-                            value={language}
-                            onValueChange={(value: any) => setLanguage(value)}
-                            className="flex items-center"
-                        >
-                            <div className="flex items-center space-x-2">
-                            <RadioGroupItem value="English" id="lang-en" />
-                            <Label htmlFor="lang-en">English</Label>
-                            </div>
-                            <div className="flex items-center space-x-2">
-                            <RadioGroupItem value="Hinglish" id="lang-hi" />
-                            <Label htmlFor="lang-hi">Hinglish</Label>
-                            </div>
-                        </RadioGroup>
+                     <div className="flex items-center justify-between">
+                        <div className="space-y-2">
+                            <label className="font-medium text-sm flex items-center gap-2"><Languages/>Language</label>
+                            <RadioGroup
+                                value={language}
+                                onValueChange={(value: any) => setLanguage(value)}
+                                className="flex items-center"
+                            >
+                                <div className="flex items-center space-x-2">
+                                <RadioGroupItem value="English" id="lang-en" />
+                                <Label htmlFor="lang-en">English</Label>
+                                </div>
+                                <div className="flex items-center space-x-2">
+                                <RadioGroupItem value="Hinglish" id="lang-hi" />
+                                <Label htmlFor="lang-hi">Hinglish</Label>
+                                </div>
+                            </RadioGroup>
+                        </div>
+                         {isGuest && (
+                             <Button variant="outline" size="sm" onClick={() => router.push('/reward')}>
+                                <Gift className="mr-2 h-4 w-4" />
+                                Earn Rewards
+                             </Button>
+                        )}
                     </div>
                     
                     <Button onClick={handleGenerate} disabled={isLoading} className="w-full">
                         {isLoading ? (
                             <><Wand2 className="mr-2 h-4 w-4 animate-spin"/> Generating...</>
                         ) : (
-                            <><Sparkles className="mr-2 h-4 w-4"/> Generate Suggestion</>
+                            <><Sparkles className="mr-2 h-4 w-4"/> Generate Suggestion ({messagesLeft} left)</>
                         )}
                     </Button>
 
@@ -118,7 +164,6 @@ export default function WingsmanPage() {
                             </div>
                         </div>
                     )}
-
                 </CardContent>
             </Card>
         </div>

@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from 'react';
@@ -5,7 +6,7 @@ import { aiPersonaChat, AIPersonaChatInput } from '@/ai/flows/ai-persona-chat';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
-import { Send, Mic, Heart, Bot, Languages } from 'lucide-react';
+import { Send, Mic, Heart, Bot, Languages, Clapperboard, Gift } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useToast } from '@/hooks/use-toast';
 import {
@@ -34,19 +35,32 @@ export default function AIGirlfriendPage() {
     const [messagesLeft, setMessagesLeft] = React.useState(100);
     const [showUpgradeModal, setShowUpgradeModal] = React.useState(false);
     const [language, setLanguage] = React.useState<AIPersonaChatInput['language']>('English');
+    const [isGuest, setIsGuest] = React.useState(false);
     const { toast } = useToast();
     const router = useRouter();
     const scrollViewportRef = React.useRef<HTMLDivElement>(null);
 
+    const updateAndNotifyMessageCount = (newCount: number) => {
+        setMessagesLeft(newCount);
+        if (localStorage.getItem('crushai-guest-messages') !== null) {
+            localStorage.setItem('crushai-guest-messages', newCount.toString());
+        }
+        // Dispatch a custom event to notify the layout
+        window.dispatchEvent(new CustomEvent('messageCountUpdated'));
+    };
+
     React.useEffect(() => {
         const guestMessages = localStorage.getItem('crushai-guest-messages');
-        if (guestMessages !== null) {
-            setMessagesLeft(parseInt(guestMessages, 10));
+        const guest = guestMessages !== null;
+        setIsGuest(guest);
+        if (guest) {
+            setMessagesLeft(parseInt(guestMessages || '0', 10));
         } else {
             // Logged in user, maybe fetch from a service later
             setMessagesLeft(100); 
         }
     }, []);
+
 
     React.useEffect(() => {
         if (scrollViewportRef.current) {
@@ -61,7 +75,6 @@ export default function AIGirlfriendPage() {
         e.preventDefault();
         if (!input.trim() || isLoading) return;
 
-        const isGuest = localStorage.getItem('crushai-guest-messages') !== null;
         if (isGuest && messagesLeft <= 0) {
             setShowUpgradeModal(true);
             return;
@@ -75,8 +88,7 @@ export default function AIGirlfriendPage() {
 
         if (isGuest) {
             const newCount = messagesLeft - 1;
-            setMessagesLeft(newCount);
-            localStorage.setItem('crushai-guest-messages', newCount.toString());
+            updateAndNotifyMessageCount(newCount);
         }
 
         try {
@@ -93,9 +105,7 @@ export default function AIGirlfriendPage() {
             });
             // Revert message count if AI call fails for guest
             if (isGuest) {
-                const newCount = messagesLeft;
-                setMessagesLeft(newCount);
-                localStorage.setItem('crushai-guest-messages', newCount.toString());
+                 updateAndNotifyMessageCount(messagesLeft);
             }
              // Also remove the user message that failed to send
             setMessages(prev => prev.slice(0, prev.length -1));
@@ -104,6 +114,7 @@ export default function AIGirlfriendPage() {
         }
     };
     
+
     return (
         <div className="flex flex-col h-full bg-card rounded-xl shadow-md">
             <ScrollArea className="flex-1" viewportRef={scrollViewportRef}>
@@ -112,7 +123,7 @@ export default function AIGirlfriendPage() {
                     {isLoading && (
                         <div className="flex items-end gap-2 justify-start">
                              <Avatar className="h-8 w-8">
-                                <AvatarImage src="https://picsum.photos/100/100" data-ai-hint="cute anime robot" />
+                                <AvatarImage src="https://picsum.photos/seed/ai-gf/100/100" data-ai-hint="cute anime robot" />
                                 <AvatarFallback><Bot/></AvatarFallback>
                             </Avatar>
                             <div className="flex items-center space-x-1 rounded-2xl px-4 py-3 bg-secondary text-secondary-foreground rounded-bl-none shadow-sm">
@@ -125,22 +136,30 @@ export default function AIGirlfriendPage() {
                 </div>
             </ScrollArea>
             <div className="p-4 border-t bg-background/50 rounded-b-xl">
-                 <div className="flex items-center mb-2">
-                    <Languages className="w-5 h-5 mr-2 text-muted-foreground" />
-                    <RadioGroup
-                        value={language}
-                        onValueChange={(value: any) => setLanguage(value)}
-                        className="flex items-center"
-                    >
-                        <div className="flex items-center space-x-2">
-                        <RadioGroupItem value="English" id="lang-en" />
-                        <Label htmlFor="lang-en">English</Label>
-                        </div>
-                        <div className="flex items-center space-x-2">
-                        <RadioGroupItem value="Hinglish" id="lang-hi" />
-                        <Label htmlFor="lang-hi">Hinglish</Label>
-                        </div>
-                    </RadioGroup>
+                 <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center">
+                        <Languages className="w-5 h-5 mr-2 text-muted-foreground" />
+                        <RadioGroup
+                            value={language}
+                            onValueChange={(value: any) => setLanguage(value)}
+                            className="flex items-center"
+                        >
+                            <div className="flex items-center space-x-2">
+                                <RadioGroupItem value="English" id="lang-en" />
+                                <Label htmlFor="lang-en">English</Label>
+                            </div>
+                            <div className="flex items-center space-x-2">
+                                <RadioGroupItem value="Hinglish" id="lang-hi" />
+                                <Label htmlFor="lang-hi">Hinglish</Label>
+                            </div>
+                        </RadioGroup>
+                    </div>
+                    {isGuest && (
+                         <Button variant="outline" size="sm" onClick={() => router.push('/reward')}>
+                            <Gift className="mr-2 h-4 w-4" />
+                            Earn Rewards
+                         </Button>
+                    )}
                 </div>
                 <form onSubmit={handleSendMessage} className="relative">
                     <Textarea
@@ -163,17 +182,20 @@ export default function AIGirlfriendPage() {
                         </Button>
                     </div>
                 </form>
+                 <div className="text-xs text-muted-foreground mt-2 text-right">
+                    {isGuest ? `You have ${messagesLeft} messages left.` : ''}
+                </div>
             </div>
             <AlertDialog open={showUpgradeModal} onOpenChange={setShowUpgradeModal}>
                 <AlertDialogContent>
                     <AlertDialogHeader>
                     <AlertDialogTitle className="flex items-center gap-2">Unlock Unlimited Crush Time <Heart className="text-primary fill-primary"/></AlertDialogTitle>
                     <AlertDialogDescription>
-                        You've run out of free messages. Upgrade your plan to keep the conversation going!
+                        You've run out of free messages. Visit the reward page for more free messages or upgrade your plan to keep the conversation going!
                     </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
-                    <Button variant="outline" onClick={() => setShowUpgradeModal(false)}>Maybe Later</Button>
+                    <Button variant="outline" onClick={() => {setShowUpgradeModal(false); router.push('/reward');}}>Earn Rewards</Button>
                     <AlertDialogAction onClick={() => router.push('/upgrade')}>Upgrade Now</AlertDialogAction>
                     </AlertDialogFooter>
                 </AlertDialogContent>

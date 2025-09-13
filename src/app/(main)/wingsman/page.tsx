@@ -4,7 +4,7 @@
 import * as React from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowLeft, Bot, Sparkles, Wand2, Languages, Clapperboard } from "lucide-react";
+import { ArrowLeft, Bot, Sparkles, Wand2, Languages, Gift } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -34,10 +34,11 @@ export default function WingsmanPage() {
     };
 
     React.useEffect(() => {
-        const guest = localStorage.getItem('crushai-guest-messages') !== null;
+        const guestMessages = localStorage.getItem('crushai-guest-messages');
+        const guest = guestMessages !== null;
         setIsGuest(guest);
         if (guest) {
-            setMessagesLeft(parseInt(localStorage.getItem('crushai-guest-messages') || '0', 10));
+            setMessagesLeft(parseInt(guestMessages || '0', 10));
         }
     }, []);
 
@@ -46,8 +47,8 @@ export default function WingsmanPage() {
              toast({
                 variant: 'destructive',
                 title: 'Out of Messages!',
-                description: 'Watch an ad or upgrade to generate more suggestions.',
-                action: <Button onClick={() => router.push('/earn-messages')}>Watch Ad</Button>
+                description: 'Earn rewards or upgrade to generate more suggestions.',
+                action: <Button onClick={() => router.push('/reward')}>Earn Rewards</Button>
             });
             return;
         }
@@ -140,9 +141,9 @@ export default function WingsmanPage() {
                             </RadioGroup>
                         </div>
                          {isGuest && (
-                             <Button variant="outline" size="sm" onClick={() => router.push('/earn-messages')}>
-                                <Clapperboard className="mr-2 h-4 w-4" />
-                                Watch Ad for credits
+                             <Button variant="outline" size="sm" onClick={() => router.push('/reward')}>
+                                <Gift className="mr-2 h-4 w-4" />
+                                Earn Rewards
                              </Button>
                         )}
                     </div>

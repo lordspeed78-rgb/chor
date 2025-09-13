@@ -13,7 +13,7 @@ const AD_COOLDOWN_MINUTES = 30;
 const MAX_ADS_PER_DAY = 5;
 const AD_LINK = 'https://linkpays.in/Pavhe';
 
-export default function EarnMessagesPage() {
+export default function RewardPage() {
     const router = useRouter();
     const { toast } = useToast();
     
@@ -92,17 +92,17 @@ export default function EarnMessagesPage() {
                     <ArrowLeft className="h-6 w-6" />
                 </Button>
                 <h1 className="text-4xl font-extrabold tracking-tight lg:text-5xl">
-                    Earn Messages
+                    Earn Rewards
                 </h1>
                 <p className="mt-4 text-lg text-muted-foreground">
-                    Get more messages by watching a short ad.
+                    Get more messages by completing a task.
                 </p>
             </div>
             
             <Card className="shadow-lg">
                 <CardHeader>
                     <CardTitle className="flex items-center gap-2"><Gift /> Get Free Message Credits</CardTitle>
-                    <CardDescription>Watch a quick ad to top up your message balance and keep the conversation going.</CardDescription>
+                    <CardDescription>Click the link below to top up your message balance and keep the conversation going.</CardDescription>
                 </CardHeader>
                 <CardContent className="text-center">
                     <div className="p-8 bg-secondary/50 rounded-lg flex flex-col items-center gap-4">
@@ -116,10 +116,10 @@ export default function EarnMessagesPage() {
                 <CardFooter className="flex flex-col gap-4">
                      <Button onClick={handleWatchAd} disabled={!canWatchAd} className="w-full">
                         <Clapperboard className="mr-2 h-4 w-4" />
-                        {adCooldown ? 'On Cooldown' : `Watch Ad for ${AD_REWARD} credits`}
+                        {adCooldown ? 'On Cooldown' : `Click for ${AD_REWARD} credits`}
                      </Button>
                      <div className="text-xs text-muted-foreground text-center">
-                        {adsWatchedToday >= MAX_ADS_PER_DAY ? "You've reached your daily ad limit." : `You can watch ${MAX_ADS_PER_DAY - adsWatchedToday} more ads today.`}
+                        {adsWatchedToday >= MAX_ADS_PER_DAY ? "You've reached your daily limit." : `You can do this ${MAX_ADS_PER_DAY - adsWatchedToday} more times today.`}
                     </div>
                 </CardFooter>
             </Card>

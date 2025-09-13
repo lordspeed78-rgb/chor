@@ -6,7 +6,7 @@ import { aiPersonaChat, AIPersonaChatInput } from '@/ai/flows/ai-persona-chat';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
-import { Send, Mic, Heart, Bot, Languages, Clapperboard } from 'lucide-react';
+import { Send, Mic, Heart, Bot, Languages, Clapperboard, Gift } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useToast } from '@/hooks/use-toast';
 import {
@@ -50,10 +50,11 @@ export default function AIGirlfriendPage() {
     };
 
     React.useEffect(() => {
-        const guest = localStorage.getItem('crushai-guest-messages') !== null;
+        const guestMessages = localStorage.getItem('crushai-guest-messages');
+        const guest = guestMessages !== null;
         setIsGuest(guest);
         if (guest) {
-            setMessagesLeft(parseInt(localStorage.getItem('crushai-guest-messages') || '0', 10));
+            setMessagesLeft(parseInt(guestMessages || '0', 10));
         } else {
             // Logged in user, maybe fetch from a service later
             setMessagesLeft(100); 
@@ -104,9 +105,6 @@ export default function AIGirlfriendPage() {
             });
             // Revert message count if AI call fails for guest
             if (isGuest) {
-                // We don't add back the message because it was already deducted.
-                // The user can try sending again.
-                // This prevents users from "gaming" the system if the AI fails.
                  updateAndNotifyMessageCount(messagesLeft);
             }
              // Also remove the user message that failed to send
@@ -157,9 +155,9 @@ export default function AIGirlfriendPage() {
                         </RadioGroup>
                     </div>
                     {isGuest && (
-                         <Button variant="outline" size="sm" onClick={() => router.push('/earn-messages')}>
-                            <Clapperboard className="mr-2 h-4 w-4" />
-                            Watch Ad for credits
+                         <Button variant="outline" size="sm" onClick={() => router.push('/reward')}>
+                            <Gift className="mr-2 h-4 w-4" />
+                            Earn Rewards
                          </Button>
                     )}
                 </div>
@@ -193,11 +191,11 @@ export default function AIGirlfriendPage() {
                     <AlertDialogHeader>
                     <AlertDialogTitle className="flex items-center gap-2">Unlock Unlimited Crush Time <Heart className="text-primary fill-primary"/></AlertDialogTitle>
                     <AlertDialogDescription>
-                        You've run out of free messages. Watch an ad for more messages or upgrade your plan to keep the conversation going!
+                        You've run out of free messages. Visit the reward page for more free messages or upgrade your plan to keep the conversation going!
                     </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
-                    <Button variant="outline" onClick={() => router.push('/earn-messages')}>Watch Ad</Button>
+                    <Button variant="outline" onClick={() => {setShowUpgradeModal(false); router.push('/reward');}}>Earn Rewards</Button>
                     <AlertDialogAction onClick={() => router.push('/upgrade')}>Upgrade Now</AlertDialogAction>
                     </AlertDialogFooter>
                 </AlertDialogContent>

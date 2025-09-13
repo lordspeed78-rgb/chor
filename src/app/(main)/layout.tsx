@@ -22,6 +22,7 @@ import {
   Bot,
   Award,
   Clapperboard,
+  Gift,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { BottomNav } from '@/components/bottom-nav';
@@ -39,7 +40,7 @@ export default function MainAppLayout({
 
   const updateMessageCount = () => {
     const guestMessages = localStorage.getItem('crushai-guest-messages');
-    if (guestMessages) {
+    if (guestMessages !== null) {
       setMessagesLeft(parseInt(guestMessages, 10));
       setIsGuest(true);
     } else {
@@ -72,6 +73,10 @@ export default function MainAppLayout({
   const handleLogout = () => {
     localStorage.removeItem('crushai-guest-messages');
     localStorage.removeItem('crushai-persona');
+    localStorage.removeItem('crushai-theme');
+    localStorage.removeItem('crushai-avatar');
+    localStorage.removeItem('crushai-ad-stats');
+    localStorage.removeItem('crushai-last-ad-time');
     router.push('/auth');
   };
 
@@ -130,9 +135,9 @@ export default function MainAppLayout({
               </DropdownMenuItem>
               {isGuest && <>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => router.push('/earn-messages')}>
-                    <Clapperboard className="mr-2 h-4 w-4" />
-                    <span>Earn Messages</span>
+                <DropdownMenuItem onClick={() => router.push('/reward')}>
+                    <Gift className="mr-2 h-4 w-4" />
+                    <span>Earn Rewards</span>
                 </DropdownMenuItem>
               </>}
               <DropdownMenuSeparator />
